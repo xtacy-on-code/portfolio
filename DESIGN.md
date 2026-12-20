@@ -63,7 +63,7 @@ No gradients on text, no glows on boxes, no second accent.
 
 ## Sound
 
-Off until the visitor taps the sound button. A low hum (Web Audio oscillators through a low-pass filter) whose pitch deepens as you zoom in and swells a little with speed; a short tick at each ruler snap. No audio files.
+Off until the visitor taps the sound button. Only a soft click at each ruler snap (band-passed noise plus a low sine, made with Web Audio). No background hum, no audio files.
 
 ## Content rules
 
