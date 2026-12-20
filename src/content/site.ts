@@ -45,8 +45,7 @@ export const person = {
   lede: 'Full-stack developer and CS student at IIT Bhilai. I ship things people actually use.',
   github: 'https://github.com/xtacy-on-code',
   linkedin: 'https://linkedin.com/in/vedantzala',
-  /** [CHECK] Not confirmed yet. Set it to show the address and spell it in the bits. */
-  email: null as string | null,
+  email: 'vedant.zala24@gmail.com' as string | null,
   /** [CHECK] Not confirmed yet. A path inside /public, such as "resume.pdf". */
   resume: null as string | null,
 }
