@@ -129,7 +129,7 @@ export class Engine {
     // x: text sits on the left of every stop except the project screen.
     const xStops = lerp(0.24, 0, smoothstep(-0.15, -0.85, z)) + lerp(0, 0.22, smoothstep(-6.5, -7.7, z))
     // On phones the bits sit above the contact text, which is centred in the window.
-    const yPhone = z > -0.5 ? lerp(-0.3, -0.24, smoothstep(6.6, 5.8, z)) : lerp(0, 0.62, smoothstep(-5, -7, z))
+    const yPhone = z > -0.5 ? lerp(-0.3, -0.24, smoothstep(6.6, 5.8, z)) : lerp(0, 0.7, smoothstep(-5, -7, z))
     return { x: xStops * wide, y: lerp(yPhone, -0.02, wide) }
   }
 
