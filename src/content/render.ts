@@ -138,7 +138,7 @@ function contactStop(): string {
   const email = person.email
     ? `<div class="email-row" data-reveal>
         <a class="email" href="mailto:${esc(person.email)}">${esc(person.email)}</a>
-        <button class="btn btn-ghost" type="button" data-copy="${esc(person.email)}">Copy email</button>
+        <button class="btn btn-ghost" type="button" data-copy="${esc(person.email)}" aria-live="polite">Copy email</button>
       </div>`
     : ''
   const links = [

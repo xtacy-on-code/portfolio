@@ -4,6 +4,7 @@ import type { Engine } from './engine/engine'
 import { hasWebGL2, initialTier } from './engine/quality'
 import { measureKeyframes, ZoomMap } from './scroll/zoom-map'
 import { setupCaseStudies } from './ui/case-study'
+import { setupCopyEmail } from './ui/copy-email'
 import { setupDeskHub } from './ui/desk-hub'
 import { setupReadout } from './ui/readout'
 import { setupReveals } from './ui/reveal'
@@ -44,6 +45,7 @@ export async function boot() {
   setupCaseStudies({ lenis })
   setupReveals({ reducedMotion })
   setupDeskHub(() => engine?.desk ?? null)
+  setupCopyEmail()
   // Hovering a project tile lights up its points.
   document.querySelectorAll<HTMLElement>('[data-tile-art]').forEach((el) => {
     const i = Number(el.dataset.tileArt)
