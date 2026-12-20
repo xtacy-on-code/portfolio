@@ -16,7 +16,6 @@ export function setupSound() {
     if (label) label.textContent = sound.enabled ? 'Sound on' : 'Sound'
   })
   return {
-    update: (z: number, zVel: number) => sound.update(z, zVel),
     tick: (strength?: number) => sound.tick(strength),
   }
 }

@@ -1,21 +1,15 @@
 /**
  * All sound is made in code with the Web Audio API: no audio files.
  *
- * Hum: two slightly detuned sawtooth oscillators and a sine an octave below, through a
- * low-pass filter. Its pitch falls one octave across the whole zoom (110 Hz in orbit,
- * 55 Hz at the bits), so it deepens as you zoom in, and it swells a little with speed.
- *
- * Tick: a 40 ms sine blip with a falling pitch, played when the ruler snaps to a stop and,
- * more softly, when the zoom crosses a power of ten.
+ * Only one sound: a soft click when the ruler snaps to a stop, like a dial clicking into
+ * a detent. It is a very short burst of noise through a band-pass filter (the "click"),
+ * with a quiet low sine under it (the "body"). No background sound at all.
  */
 export class Sound {
   private ctx: AudioContext | null = null
   private master!: GainNode
-  private hum!: GainNode
-  private filter!: BiquadFilterNode
-  private oscs: OscillatorNode[] = []
+  private noise!: AudioBuffer
   private on = false
-  private lastDecade = NaN
   private lastTick = 0
 
   get enabled() {
@@ -27,88 +21,62 @@ export class Sound {
     if (!this.ctx) {
       const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
       this.ctx = new Ctx()
-      this.build()
+      this.master = this.ctx.createGain()
+      this.master.gain.value = 0.8
+      this.master.connect(this.ctx.destination)
+      this.noise = this.makeNoise(0.03)
     }
     await this.ctx.resume()
-    const t = this.ctx.currentTime
-    this.master.gain.cancelScheduledValues(t)
-    this.master.gain.setTargetAtTime(0.9, t, 0.25)
     this.on = true
+    this.tick(0.7) // a confirming click so the visitor hears what "on" means
   }
 
   disable() {
-    if (!this.ctx) return
-    const t = this.ctx.currentTime
-    this.master.gain.cancelScheduledValues(t)
-    this.master.gain.setTargetAtTime(0, t, 0.08)
     this.on = false
     const ctx = this.ctx
-    window.setTimeout(() => {
-      if (!this.on) ctx.suspend()
-    }, 500)
+    if (ctx) window.setTimeout(() => !this.on && ctx.suspend(), 200)
   }
 
-  private build() {
+  private makeNoise(seconds: number) {
     const ctx = this.ctx!
-    this.master = ctx.createGain()
-    this.master.gain.value = 0
-    this.master.connect(ctx.destination)
-
-    this.filter = ctx.createBiquadFilter()
-    this.filter.type = 'lowpass'
-    this.filter.Q.value = 0.8
-    this.filter.frequency.value = 500
-
-    this.hum = ctx.createGain()
-    this.hum.gain.value = 0.05
-    this.filter.connect(this.hum).connect(this.master)
-
-    const make = (type: OscillatorType, gain: number) => {
-      const o = ctx.createOscillator()
-      o.type = type
-      const g = ctx.createGain()
-      g.gain.value = gain
-      o.connect(g).connect(this.filter)
-      o.start()
-      this.oscs.push(o)
-      return o
-    }
-    make('sawtooth', 0.32)
-    make('sawtooth', 0.32).detune.value = 7
-    make('sine', 0.9)
-  }
-
-  /** Called every frame. */
-  update(z: number, zVel: number) {
-    if (!this.ctx || !this.on) return
-    const t = this.ctx.currentTime
-    const f = 110 * Math.pow(2, (z - 7.5) / 16)
-    this.oscs[0].frequency.setTargetAtTime(f, t, 0.08)
-    this.oscs[1].frequency.setTargetAtTime(f, t, 0.08)
-    this.oscs[2].frequency.setTargetAtTime(f / 2, t, 0.08)
-    this.filter.frequency.setTargetAtTime(f * 5 + Math.min(600, Math.abs(zVel) * 120), t, 0.1)
-    this.hum.gain.setTargetAtTime(0.045 + 0.07 * Math.min(1, Math.abs(zVel) / 3), t, 0.15)
-
-    const decade = Math.floor(z)
-    if (!Number.isNaN(this.lastDecade) && decade !== this.lastDecade) this.tick(0.35)
-    this.lastDecade = decade
+    const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * seconds), ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+    return buffer
   }
 
   tick(strength = 1) {
     if (!this.ctx || !this.on) return
-    const now = this.ctx.currentTime
-    if (now - this.lastTick < 0.06) return
+    const ctx = this.ctx
+    const now = ctx.currentTime
+    if (now - this.lastTick < 0.08) return
     this.lastTick = now
-    const o = this.ctx.createOscillator()
-    const g = this.ctx.createGain()
-    o.type = 'sine'
-    o.frequency.setValueAtTime(1900, now)
-    o.frequency.exponentialRampToValueAtTime(820, now + 0.04)
-    g.gain.setValueAtTime(0, now)
-    g.gain.linearRampToValueAtTime(0.16 * strength, now + 0.002)
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045)
-    o.connect(g).connect(this.master)
-    o.start(now)
-    o.stop(now + 0.06)
+
+    // Click: band-passed noise, gone in about 20 ms.
+    const src = ctx.createBufferSource()
+    src.buffer = this.noise
+    const band = ctx.createBiquadFilter()
+    band.type = 'bandpass'
+    band.frequency.value = 2600
+    band.Q.value = 1.4
+    const clickGain = ctx.createGain()
+    clickGain.gain.setValueAtTime(0.22 * strength, now)
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02)
+    src.connect(band).connect(clickGain).connect(this.master)
+    src.start(now)
+    src.stop(now + 0.03)
+
+    // Body: a quiet low sine so it sounds like an object, not static.
+    const body = ctx.createOscillator()
+    body.type = 'sine'
+    body.frequency.setValueAtTime(420, now)
+    body.frequency.exponentialRampToValueAtTime(260, now + 0.03)
+    const bodyGain = ctx.createGain()
+    bodyGain.gain.setValueAtTime(0, now)
+    bodyGain.gain.linearRampToValueAtTime(0.08 * strength, now + 0.002)
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035)
+    body.connect(bodyGain).connect(this.master)
+    body.start(now)
+    body.stop(now + 0.05)
   }
 }

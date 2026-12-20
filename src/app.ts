@@ -15,7 +15,7 @@ import { smoothstep } from './engine/types'
 
 /**
  * Wires the page together. One requestAnimationFrame loop drives everything in order:
- * smooth scroll -> zoom level -> WebGL frame -> ruler and readout -> sound.
+ * smooth scroll -> zoom level -> WebGL frame -> ruler and readout.
  */
 export async function boot() {
   const params = new URLSearchParams(location.search)
@@ -122,7 +122,6 @@ export async function boot() {
     engine?.frame({ z, time: now, dt, scrollY: y, pointer: pointer.state })
     ruler.update(z, engine?.lastFrame?.zVel ?? 0)
     readout.update(z)
-    sound.update(z, engine?.lastFrame?.zVel ?? 0)
 
     if (caption) caption.style.opacity = String(smoothstep(5.6, 5.0, z) * (1 - smoothstep(3.0, 2.2, z)))
   }
