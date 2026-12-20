@@ -98,7 +98,7 @@ export const about = {
     { area: 'Infra', items: 'Git, Vercel, Render, Cloudflare Workers and R2, Docker, Linux' },
   ],
   offClock:
-    '500+ problems solved on LeetCode and Codeforces in C++, preparing for ICPC with a team, and a FIDE chess rating of 1509.',
+    '500+ problems solved on LeetCode and Codeforces in C++, and a FIDE chess rating of 1509.',
   hub: [
     { object: 'Laptop', goes: 'Work', href: '#work' },
     { object: 'Notebook', goes: 'About', href: '#desk' },
