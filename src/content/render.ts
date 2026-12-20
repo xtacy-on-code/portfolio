@@ -205,7 +205,7 @@ export function renderRuler(): string {
 
 export function renderDialog(): string {
   return `
-<dialog class="case-dialog" data-case-dialog aria-label="Case study">
+<dialog class="case-dialog" data-case-dialog data-lenis-prevent aria-label="Case study">
   <div class="case-sheet">
     <button class="case-close" type="button" data-case-close aria-label="Close case study">
       <svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128 50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z"/></svg>
